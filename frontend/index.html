@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convertly — Free file conversion, no signup</title>
+<style>
+  :root {
+    --bg: #14171c;
+    --bg-panel: #1b1f26;
+    --line: #2a2f38;
+    --text: #e8eaed;
+    --text-dim: #8b93a1;
+    --signal: #ffb347;
+    --signal-dim: #7a5a26;
+    --ok: #6bcf9c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Söhne', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 64px 24px 80px; }
+
+  header { margin-bottom: 48px; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--signal);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 8px var(--ok);
+  }
+  h1 {
+    font-size: 40px;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    font-weight: 650;
+  }
+  .sub {
+    color: var(--text-dim);
+    font-size: 16px;
+    line-height: 1.55;
+    max-width: 46ch;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--line);
+    padding: 2px;
+    border-radius: 10px;
+    margin: 40px 0 20px;
+  }
+  .tab {
+    flex: 1;
+    padding: 11px 8px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-dim);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .15s, color .15s;
+  }
+  .tab.active {
+    background: var(--bg-panel);
+    color: var(--text);
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 8px;
+  }
+
+  .drop {
+    border: 1.5px dashed var(--line);
+    border-radius: 10px;
+    padding: 52px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .drop:hover, .drop.drag {
+    border-color: var(--signal-dim);
+    background: rgba(255,179,71,0.04);
+  }
+  .drop-icon {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--signal);
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .drop-main { font-size: 15px; margin-bottom: 6px; }
+  .drop-sub { font-size: 13px; color: var(--text-dim); }
+  input[type=file] { display: none; }
+
+  .status {
+    margin-top: 14px;
+    padding: 0 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    min-height: 18px;
+  }
+  .status.ok { color: var(--ok); }
+  .status.err { color: #e07a7a; }
+
+  .result-box {
+    margin-top: 14px;
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    max-height: 240px;
+    overflow-y: auto;
+    display: none;
+  }
+
+  .dl-btn {
+    display: none;
+    margin-top: 14px;
+    width: 100%;
+    padding: 13px;
+    background: var(--signal);
+    color: #1a1305;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .dl-btn:hover { filter: brightness(1.06); }
+
+  footer {
+    margin-top: 56px;
+    color: var(--text-dim);
+    font-size: 12.5px;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow"><span class="dot"></span> No signup · Files deleted after conversion</div>
+    <h1>Drop a file.<br>Get it converted.</h1>
+    <p class="sub">PDF, Word, and image conversion that runs in your browser tab — nothing to install, nothing to remember a password for.</p>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-mode="image-to-text">Image → Text</button>
+    <button class="tab" data-mode="pdf-to-word">PDF → Word</button>
+    <button class="tab" data-mode="image-to-pdf">Image → PDF</button>
+    <button class="tab" data-mode="pdf-to-images">PDF → Images</button>
+  </div>
+
+  <div class="panel">
+    <div class="drop" id="drop">
+      <div class="drop-icon">[ UPLOAD ]</div>
+      <div class="drop-main" id="dropMain">Drag a file here, or click to browse</div>
+      <div class="drop-sub" id="dropSub">Accepts image files (JPG, PNG)</div>
+      <input type="file" id="fileInput">
+    </div>
+    <div class="status" id="status"></div>
+    <div class="result-box" id="resultBox"></div>
+    <button class="dl-btn" id="dlBtn">Download result</button>
+  </div>
+
+  <footer>
+    <span>Convertly — built by Faizan</span>
+    <span id="apiState">checking API…</span>
+  </footer>
+
+</div>
+
+<script>
+  // Point this at wherever your backend is running.
+  const API_URL = "http://localhost:8000";
+
+  const MODES = {
+    "image-to-text": { accept: "image/*", label: "Accepts image files (JPG, PNG)", endpoint: "/convert/image-to-text", returns: "text" },
+    "pdf-to-word":    { accept: ".pdf",    label: "Accepts PDF files",             endpoint: "/convert/pdf-to-word",    returns: "file", filename: "converted.docx" },
+    "image-to-pdf":   { accept: "image/*", label: "Accepts image files (JPG, PNG)", endpoint: "/convert/image-to-pdf",   returns: "file", filename: "converted.pdf" },
+    "pdf-to-images":  { accept: ".pdf",    label: "Accepts PDF files",             endpoint: "/convert/pdf-to-images",  returns: "file", filename: "pages.zip" },
+  };
+
+  let currentMode = "image-to-text";
+
+  const tabs = document.querySelectorAll(".tab");
+  const drop = document.getElementById("drop");
+  const dropMain = document.getElementById("dropMain");
+  const dropSub = document.getElementById("dropSub");
+  const fileInput = document.getElementById("fileInput");
+  const status = document.getElementById("status");
+  const resultBox = document.getElementById("resultBox");
+  const dlBtn = document.getElementById("dlBtn");
+
+  let lastBlobUrl = null;
+
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      tabs.forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      currentMode = tab.dataset.mode;
+      fileInput.accept = MODES[currentMode].accept;
+      dropSub.textContent = MODES[currentMode].label;
+      resetResult();
+    });
+  });
+
+  drop.addEventListener("click", () => fileInput.click());
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("drag"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
+  drop.addEventListener("drop", e => {
+    e.preventDefault();
+    drop.classList.remove("drag");
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files.length) handleFile(fileInput.files[0]);
+  });
+
+  function resetResult() {
+    status.textContent = "";
+    status.className = "status";
+    resultBox.style.display = "none";
+    resultBox.textContent = "";
+    dlBtn.style.display = "none";
+    if (lastBlobUrl) { URL.revokeObjectURL(lastBlobUrl); lastBlobUrl = null; }
+  }
+
+  async function handleFile(file) {
+    resetResult();
+    dropMain.textContent = file.name;
+    status.textContent = "Converting…";
+
+    const mode = MODES[currentMode];
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const res = await fetch(API_URL + mode.endpoint, { method: "POST", body: formData });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: "Conversion failed" }));
+        throw new Error(err.detail || "Conversion failed");
+      }
+
+      if (mode.returns === "text") {
+        const data = await res.json();
+        resultBox.textContent = data.text || "(no text found)";
+        resultBox.style.display = "block";
+        status.textContent = "Done";
+        status.className = "status ok";
+      } else {
+        const blob = await res.blob();
+        lastBlobUrl = URL.createObjectURL(blob);
+        dlBtn.style.display = "block";
+        dlBtn.onclick = () => {
+          const a = document.createElement("a");
+          a.href = lastBlobUrl;
+          a.download = mode.filename;
+          a.click();
+        };
+        status.textContent = "Done — ready to download";
+        status.className = "status ok";
+      }
+    } catch (e) {
+      status.textContent = "Error: " + e.message;
+      status.className = "status err";
+    }
+  }
+
+  // Ping the backend so the footer shows real status
+  fetch(API_URL + "/").then(r => r.json())
+    .then(() => { document.getElementById("apiState").textContent = "API connected"; })
+    .catch(() => { document.getElementById("apiState").textContent = "API offline — start the backend"; });
+</script>
+</body>
+</html>
